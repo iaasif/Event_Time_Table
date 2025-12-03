@@ -47,8 +47,8 @@ export class App {
 
   // ⚠️ Minimum 10 venues
   venues = [
-    "Venue1", "Venue2", "Venue3", "Venue4", "Venue5",
-    "Venue6", "Venue7", "Venue8", "Venue9", "Venue10"
+    "Venue 1", "Venue 2", "Venue 3", "Venue 4", "Venue 5",
+    "Venue 6", "Venue 7", "Venue 8", "Venue 9", "Venue 10"
   ];
   // Generate time slots 00:00 → 23:59 (15 min)
   timeSlots = Array.from({ length: 96 }, (_, i) => {
