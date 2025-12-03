@@ -26,67 +26,68 @@
     </div>
   </div>
 
-  <!-- 🔹 VENUE HEADER (aligned, scrollable, sticky time col) -->
-  <div class="overflow-x-auto border-b">
-    <div class="grid border-b"
-      [style.gridTemplateColumns]="'120px repeat(' + (weeks.length * venues.length) + ', 260px)'">
+<!-- 🔹 VENUE HEADER + GRID (scroll together) -->
+<div class="flex-1 overflow-auto">
 
-      <!-- EMPTY TOP-LEFT CELL — STICKY -->
-      <div class="h-10 border-r bg-white sticky left-0 z-30"></div>
+  <!-- horizontal scroll wrapper -->
+  <div class="overflow-x-auto h-full">
 
-      <!-- VENUES -->
-      @for (week of weeks; track week) {
-      @for (venue of venues; track venue) {
-      <div class="h-10 border-r flex items-center justify-center font-semibold bg-white">
-        {{ venue }}
-      </div>
-      }
-      }
-    </div>
-  </div>
+    <!-- inner container for BOTH venue header + grid -->
+    <div class="min-w-max">
 
-  <!-- 🔹 MAIN GRID AREA (vertical scroll + horizontal scroll) -->
-  <div class="flex-1 overflow-auto relative">
+      <!-- VENUE HEADER -->
+      <div class="grid border-b"
+        [style.gridTemplateColumns]="'120px repeat(' + (weeks.length * venues.length) + ', 260px)'">
 
-    <div class="grid" [style.gridTemplateColumns]="'120px repeat(' + (weeks.length * venues.length) + ', 260px)'">
+        <div class="h-10 border-r bg-white sticky left-0 z-30"></div>
 
-      <!-- TIME COLUMN — STICKY LEFT -->
-      <div class="border-r sticky left-0 z-30 bg-white">
-        @for (time of timeSlots; track time) {
-        <div class="h-6 flex items-center justify-center text-xs border-b bg-white">
-          {{ time }}
+        @for (week of weeks; track week) {
+        @for (venue of venues; track venue) {
+        <div class="h-10 border-r flex items-center justify-center font-semibold bg-white">
+          {{ venue }}
         </div>
         }
+        }
       </div>
 
-      <!-- GRID CELLS -->
-      <!-- GRID CELLS -->
-      @for (week of weeks; track week) {
-      @for (venue of venues; track venue; let venueIndex = $index) {
+      <!-- MAIN GRID -->
+      <div class="grid" [style.gridTemplateColumns]="'120px repeat(' + (weeks.length * venues.length) + ', 260px)'">
 
-      <div class="border-r bg-white relative">
+        <!-- TIME COLUMN -->
+        <div class="border-r sticky left-0 z-30 bg-white">
+          @for (time of timeSlots; track time) {
+          <div class="h-6 flex items-center justify-center text-xs border-b bg-white">
+            {{ time }}
+          </div>
+          }
+        </div>
 
-        <!-- cells -->
-        @for (time of timeSlots; track time) {
-        <div class="h-6  hover:bg-blue-50"></div>
+        <!-- GRID CELLS -->
+        @for (week of weeks; track week) {
+        @for (venue of venues; track venue; let venueIndex = $index) {
+
+        <div class="border-r bg-white relative">
+
+          @for (time of timeSlots; track time) {
+          <div class="h-6 hover:bg-blue-50"></div>
+          }
+
+          @for (ev of eventsForSelectedDay; track ev) {
+          @if (ev.venueIndex === venueIndex + 1) {
+          <app-venue-block [start]="ev.start" [end]="ev.end" [top]="calcTop(ev.start)"
+            [height]="calcHeight(ev.start, ev.end)">
+          </app-venue-block>
+          }
+          }
+        </div>
+
         }
-
-        <!-- EVENT BLOCKS -->
-        @for (ev of eventsForSelectedDay; track ev) {
-        @if (ev.venueIndex === venueIndex + 1) {
-        <app-venue-block [start]="ev.start" [end]="ev.end" [top]="calcTop(ev.start)"
-          [height]="calcHeight(ev.start, ev.end)">
-        </app-venue-block>
         }
-        }
-
       </div>
-
-      }
-      }
 
     </div>
-
   </div>
+</div>
+
 
 </div>
