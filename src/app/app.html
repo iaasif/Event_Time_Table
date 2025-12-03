@@ -5,14 +5,16 @@
     <div class="flex w-max">
 
       @for (week of weeks; track week) {
-      <div class="grid" [style.gridTemplateColumns]="'120px repeat(' + week.days.length + ', 200px)'">
+      <div class="grid" [style.gridTemplateColumns]="'120px repeat(' + week.days.length + ', 260px)'">
 
         <!-- EMPTY TOP-LEFT BOX — STICKY -->
         <div class="h-16 border-r bg-white sticky left-0 z-30"></div>
 
         <!-- DAYS -->
         @for (day of week.days; track day) {
-        <div class="h-16 border-r flex flex-col justify-center text-center bg-gray-50 w-[200px]">
+        <div (click)="selectDay(day)"
+          class="h-16 border-r flex flex-col justify-center text-center w-[260px] cursor-pointer transition"
+          [ngClass]="selectedDay === day.date ? 'bg-blue-200 font-bold' : 'bg-gray-50'">
           <div class="font-semibold">{{ day.label }}</div>
           <div class="text-sm text-gray-600">Date: {{ day.date }}</div>
         </div>
@@ -27,7 +29,7 @@
   <!-- 🔹 VENUE HEADER (aligned, scrollable, sticky time col) -->
   <div class="overflow-x-auto border-b">
     <div class="grid border-b"
-      [style.gridTemplateColumns]="'120px repeat(' + (weeks.length * venues.length) + ', 200px)'">
+      [style.gridTemplateColumns]="'120px repeat(' + (weeks.length * venues.length) + ', 260px)'">
 
       <!-- EMPTY TOP-LEFT CELL — STICKY -->
       <div class="h-10 border-r bg-white sticky left-0 z-30"></div>
@@ -58,15 +60,31 @@
       </div>
 
       <!-- GRID CELLS -->
+      <!-- GRID CELLS -->
       @for (week of weeks; track week) {
-      @for (venue of venues; track venue) {
-      <div class="border-r bg-white">
+      @for (venue of venues; track venue; let venueIndex = $index) {
+
+      <div class="border-r bg-white relative">
+
+        <!-- cells -->
         @for (time of timeSlots; track time) {
         <div class="h-6 border-b hover:bg-blue-50"></div>
         }
+
+        <!-- EVENT BLOCKS -->
+        @for (ev of eventsForSelectedDay; track ev) {
+        @if (ev.venueIndex === venueIndex + 1) {
+        <app-venue-block [start]="ev.start" [end]="ev.end" [top]="calcTop(ev.start)"
+          [height]="calcHeight(ev.start, ev.end)">
+        </app-venue-block>
+        }
+        }
+
       </div>
+
       }
       }
+
     </div>
 
   </div>
