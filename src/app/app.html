@@ -1,95 +1,76 @@
-<div class="h-screen flex flex-col bg-gray-100 overflow-hidden">
+<div class="w-full h-screen flex flex-col overflow-hidden bg-white">
 
-  <!-- TOP: Horizontal weekday list -->
-  <div class="bg-white border-b border-slate-200 shadow-sm shrink-0">
-    <div class="flex gap-3 overflow-x-auto px-4 py-3">
-      @for (day of days; track day; let i = $index) {
-      <button type="button" class="min-w-[120px] rounded-xl border px-3 py-2 text-left transition-all duration-150 select-none
-                   bg-white border-slate-200 shadow-sm hover:shadow-md hover:border-slate-300
-                   active:scale-[0.98] active:shadow-inner" [ngClass]="{
-              'bg-teal-200 border-blue-600 text-blue-700 shadow-md': selectedDayIndex === i
-            }" (click)="selectedDayIndex = i">
-        <span class="block text-sm font-semibold" [ngClass]="{
-                'text-blue-700': selectedDayIndex === i,
-                'text-black': selectedDayIndex !== i
-              }">
-          {{ day.label }}
-        </span>
-        <span class="block text-xs" [ngClass]="{
-                'text-blue-600 opacity-100': selectedDayIndex === i,
-                'opacity-90 text-slate-700': selectedDayIndex !== i
-              }">
-          {{ day.dateLabel }}
-        </span>
-      </button>
-      }
+  <!-- 🔹 WEEK HEADER (horizontal scroll) -->
+  <div class="overflow-x-auto border-b bg-white">
+    <div class="flex w-max">
 
+      @for (week of weeks; track week) {
+      <div class="grid" [style.gridTemplateColumns]="'120px repeat(' + week.days.length + ', 1fr)'">
 
-    </div>
-  </div>
+        <!-- EMPTY TOP-LEFT BOX -->
+        <div class="h-16 border-r bg-white"></div>
 
-  <!-- MAIN: Timetable -->
-  <div class="flex-1 flex overflow-hidden bg-white">
-
-    <!-- LEFT: Time Column -->
-    <div class="w-20 shrink-0 border-r border-slate-200 bg-white overflow-y-auto h-full max-h-svw">
-      <div class="h-12 border-b border-slate-200 bg-slate-50"></div>
-
-      @for (time of timeSlots; track time) {
-      <div class="flex items-center justify-center text-[11px] text-slate-600 border-b border-slate-200"
-        [style.height.px]="slotHeightPx">
-        {{ time }}
-      </div>
-      }
-    </div>
-
-
-
-    <!-- RIGHT: Venues + Events -->
-    <div class="flex-1 overflow-hidden">
-      <div class="h-full w-full">
-
-        <div class="min-w-[700px] h-full">
-
-          <!-- Venue header -->
-          <div class="sticky top-0 z-10 bg-white/90 backdrop-blur border-b border-slate-200 grid h-12"
-            [style.gridTemplateColumns]="'repeat(' + venues.length + ', 1fr)'">
-            @for (venue of venues; track venue) {
-            <div
-              class="flex items-center justify-center text-sm font-semibold text-slate-700 border-r border-slate-200">
-              {{ venue.name }}
-            </div>
-            }
-          </div>
-
-          <!-- Event Grid Body -->
-          <div class="grid" [style.gridTemplateColumns]="'repeat(' + venues.length + ', 1fr)'">
-            @for (venue of venues; track venue) {
-            <div class="relative border-r border-slate-200
-                     bg-[length:100%_24px] bg-repeat-y
-                     bg-[linear-gradient(to_bottom,rgba(100,116,139,0.15)_1px,transparent_1px)]"
-              [style.height.px]="totalHeightPx">
-              <!-- Events -->
-              @for (event of getEventsForVenue(venue.id); track event) {
-              <div class="absolute left-1 right-1 rounded-lg text-[11px] p-2
-                       bg-blue-600 text-white shadow-md shadow-blue-300/30
-                       border border-blue-700/50" [ngStyle]="getEventStyle(event)">
-                <div class="text-xs font-semibold tracking-wide">
-                  {{ event.title }}
-                </div>
-                <div class="opacity-90 text-[10px]">
-                  {{ event.start }} – {{ event.end }}
-                </div>
-              </div>
-              }
-            </div>
-            }
-          </div>
-
+        <!-- DAYS -->
+        @for (day of week.days; track day) {
+        <div class="h-16 border-r flex flex-col justify-center text-center bg-gray-50 w-[200px]">
+          <div class="font-semibold">{{ day.label }}</div>
+          <div class="text-sm text-gray-600">Date: {{ day.date }}</div>
         </div>
+        }
 
       </div>
+      }
+
+    </div>
+  </div>
+
+  <!-- 🔹 VENUE HEADER (aligned with weeks) -->
+  <div class="overflow-x-auto border-b">
+    <div class="grid border-b"
+      [style.gridTemplateColumns]="'120px repeat(' + (weeks.length * venues.length) + ', 1fr)'">
+
+      <!-- EMPTY TOP-LEFT CELL -->
+      <div class="h-10 border-r bg-white"></div>
+
+      <!-- VENUES -->
+      @for (week of weeks; track week) {
+      @for (venue of venues; track venue) {
+      <div class="h-10 border-r flex items-center justify-center font-semibold bg-white">
+        {{ venue }}
+      </div>
+      }
+      }
+
+    </div>
+  </div>
+
+  <!-- 🔹 MAIN GRID AREA (vertical scroll) -->
+  <div class="flex-1 overflow-auto">
+
+    <div class="grid" [style.gridTemplateColumns]="'120px repeat(' + (weeks.length * venues.length) + ', 1fr)'">
+
+      <!-- TIME COLUMN -->
+      <div class="border-r">
+        @for (time of timeSlots; track time) {
+        <div class="h-6 flex items-center justify-center text-xs border-b bg-white">
+          {{ time }}
+        </div>
+        }
+      </div>
+
+      <!-- GRID CELLS -->
+      @for (week of weeks; track week) {
+      @for (venue of venues; track venue) {
+      <div class="border-r bg-white">
+        @for (time of timeSlots; track time) {
+        <div class="h-6 border-b hover:bg-blue-50"></div>
+        }
+      </div>
+      }
+      }
+
     </div>
 
   </div>
+
 </div>
